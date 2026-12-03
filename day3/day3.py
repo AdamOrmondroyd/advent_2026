@@ -1,5 +1,4 @@
 import numpy as np
-from scipy.signal import convolve2d
 
 x = []
 with open("day3.txt", 'r') as f:
@@ -8,18 +7,7 @@ with open("day3.txt", 'r') as f:
         for l in line.strip():
             row.append(1 if l == "#" else 0)
         x.append(row)
-x = np.array(x)
-
-day3a = 0
-for size in range(2, min(x.shape)+1):
-    square = np.zeros((size, size))
-    square[0, 0] = 1
-    square[-1, 0] = 1
-    square[0, -1] = 1
-    square[-1, -1] = 1
-    con = convolve2d(x, square)
-    day3a += (con==4).sum()
-print(f"day 3a: {day3a}")
+x = np.array(x).astype(bool)
 
 def display(shape, x0, y0, x1, y1):
     x = np.zeros(shape, dtype=int)
@@ -35,8 +23,8 @@ def display(shape, x0, y0, x1, y1):
     print()
     
 
+day3a = 0
 day3b = 0
-x = x.astype(bool)
 for y0 in range(x.shape[0]):
     for x0 in range(x.shape[1]):
         if x[y0, x0]:
@@ -51,5 +39,8 @@ for y0 in range(x.shape[0]):
                         continue
                     if x[y1, x1] and x[y2, x2] and x[y3, x3]:
                         day3b += 1
+                        if x0 == x1 or y0 == y1:
+                            day3a += 1
                         # display(x.shape, x0, y0, x1, y1)
+print(f"day 3a: {day3a}")
 print(f"day 3b: {day3b}")
