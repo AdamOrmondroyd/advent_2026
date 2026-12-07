@@ -8,6 +8,8 @@ from scipy.linalg import lstsq
 # oh there are two dimensions to do
 # ah scipy.linalg.solve supports a @ x = b
 # with a = (N, N) and b = (N, NRHS)
+# overconstrained, have a=(N, M>N)
+# might instead be possible to swap in known values, just use lstsq instead
 # I think I need to go through and find how many unique symbols there are
 labels = set()
 ignore = {"is", "at", "from", "between"}
