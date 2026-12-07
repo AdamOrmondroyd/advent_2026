@@ -1,7 +1,7 @@
 from sys import argv
 
 import numpy as np
-from scipy.linalg import lstsq, solve
+from scipy.linalg import lstsq
 
 # set up system of linear equations
 # at are 1*x = at
@@ -40,11 +40,6 @@ with open(argv[1], 'r') as f:
             a[i, labels==x] = -0.5
             a[i, labels==y] = -0.5
 
-print(f"{len(labels)=}")
-print(f"{a.shape=}")
-print(f"{b.shape=}")
 x = lstsq(a, b)[0]
-print(x.shape)
-print(labels=="SHOVEL")
-print(f"{x[labels=="SHOVEL"]=}")
-print(f"{x[labels=="X"]=}")
+print(f"day 7a: {tuple(round(i) for i in x[labels=="SHOVEL"][0])}")
+print(f"day 7b: {tuple(round(i) for i in x[labels=="X"][0])}")
