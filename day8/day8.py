@@ -1,4 +1,5 @@
 import sys
+from bisect import bisect_left
 
 # do i zero index for my sanity? Try stick to 1
 
@@ -23,9 +24,7 @@ def day8a(seed, start, length):
         if index <= len(seed):
             return 0
         index = index - len(seed)
-        for i in range(largest_n_required + 1):
-            if sn[i] < index <= sn[i+1]:
-                return i+1
+        return bisect_left(sn, index)
 
     def parent(child):
         if child <= len(seed):
@@ -34,7 +33,6 @@ def day8a(seed, start, length):
         big_left = sn[step-1]+len(seed)
         big_right = big_left + step
         small_left = step
-        # sleep(4)
         return parent((big_left+big_right-child)-big_left+small_left)
 
     password = ""
