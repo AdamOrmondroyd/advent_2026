@@ -30,10 +30,9 @@ def day8a(seed, start, length):
         if child <= len(seed):
             return child
         step = find_step(child)
-        big_left = sn[step-1]+len(seed)
-        big_right = big_left + step
-        small_left = step
-        return parent((big_left+big_right-child)-big_left+small_left)
+        big_right = len(seed) + sn[step]  # right of where the chunk GOES
+        small_left = step  # left of where the chunk came from
+        return parent(big_right-child+small_left)
 
     password = ""
     for i in range(start, start+length):
