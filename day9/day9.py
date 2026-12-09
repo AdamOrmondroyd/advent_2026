@@ -68,3 +68,86 @@ while changed:
                     lines[y][x] = tile.pop()
 
 print(f"day 8a: {cost(lines)}")
+
+changed = 1
+while changed:
+    changed = 0
+    for y in range(1, len(lines)-1):
+        for x in range(1, len(lines[0])-1):
+            if lines[y][x] == '.':
+                tile = determine(x, y, lines)
+                if len(tile) == 1:
+                    changed += 1
+                    lines[y][x] = tile.pop()
+
+# DFS where done when path length is size - number of #
+# we can reuse determine to see what options available
+required_length = sum(sum(0 if li == '#' else 1 for li in line) for line in lines)
+print(required_length)
+
+# maybe just forget trying to fill the map in as i go, and just dfs?
+    
+def convert(dx, dy, tile):
+    if tile in {'F', 'J'}:
+        dx, dy = -dy, -dx
+    elif tile in {'L', '7'}:
+        dx, dy = dy, dx
+    return dx, dy
+
+# need to start from known tile
+# visited = [(1, 1)]
+# options = {(1, 1): {'F'}}
+# x = 2
+# y = 1
+visited = [(2, 1)]
+options = {(2, 1): {'F'}}
+x = 3
+y = 1
+# if i have any options, i take one
+# if no options, go back
+day9b = deepcopy(lines)
+pcb(lines)
+
+while len(visited) < required_length:
+    print(len(visited) / required_length)
+    print(x, y)
+    # print()
+    # pcb(day9b)
+    # print(x, y, lines[y][x])
+    # print(f"{len(visited)=}")
+    # print(visited)
+    if (x, y) not in visited:
+        if day9b[y][x] == '.':
+            # print("determine")
+            option = determine(x, y, day9b)
+        else:  # have to do what map says
+            option = {day9b[y][x]}
+        # print(f"{option=}")
+        if '#' in option: exit()
+        # remove already-visited choices
+        visited.append((x, y))
+        options[x, y] = option
+
+    # print(visited)
+    dx = x - visited[-2][0]
+    dy = y - visited[-2][1]
+    # print(f"{(dx, dy)=}")
+    option = options[(x, y)]
+    if option:
+        choice = option.pop()
+        day9b[y][x] = choice
+        # print(f"{choice=}")
+        dx, dy = convert(dx, dy, choice)
+        # print(f"{(dx, dy)=}")
+        assert abs(dx)+abs(dy) == 1
+        if (x+dx, y+dy) not in visited:
+            x += dx
+            y += dy
+        # check 
+    else:
+        options.pop((x, y))
+        visited = visited[:-1]
+        day9b[y][x] = lines[y][x]
+        x, y = visited[-1]
+
+print(f"day 9b: {cost(day9b)}")
