@@ -21,7 +21,7 @@ def scoreboard(grid):
         moves += 1
     return result
 
-def day10b(lines):
+def day10(lines):
     grid = {
         x + y*1j: v for y, r in enumerate(lines.splitlines()) for x, v in enumerate(r) if v != '#'
     }
@@ -29,6 +29,7 @@ def day10b(lines):
     shelter = {p for p, v in grid.items() if v == 'S'}
 
     board = scoreboard(grid)
+    day10a = sum(board[f] for f in front)
 
     counter = count()  # can't sort complex so need tiebreak
 
@@ -41,7 +42,7 @@ def day10b(lines):
     while heap:
         _, _, moves, front = heappop(heap)
         if set(front) == shelter:
-            return moves
+            return day10a, moves
         if front in visited:
             continue
         visited |= {front}
@@ -52,4 +53,6 @@ def day10b(lines):
             heappush(heap, heap_element(moves, f))
 
 with open(sys.argv[1], 'r') as f:
-    print(f"day 10b: {prod(day10b(l) for l in f.read().split("\n\n"))}")
+    a, b = zip(*map(day10, f.read().split("\n\n")))
+print(f"day 10a: {prod(a)}")
+print(f"day 10b: {prod(b)}")
