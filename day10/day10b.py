@@ -11,58 +11,45 @@ def scoreboard(grid):
 
     moves = 0
     last_front = set()
-    result = {f: 0 for f in front}
+    result = {}
 
     while front:
+        result |= {f: moves for f in front}
         last_front, front = front, {
             n for p in front for s in d if (n := p + s) in grid and n not in last_front
         }
         moves += 1
-        result |= {f: moves for f in front}
     return result
 
-def day10b(grid):
-    counter = count()
+def day10b(lines):
+    grid = {
+        x + y*1j: v for y, r in enumerate(lines.splitlines()) for x, v in enumerate(r) if v != '#'
+    }
     front = tuple(p for p, v in grid.items() if v == '@')
     shelter = {p for p, v in grid.items() if v == 'S'}
 
     board = scoreboard(grid)
-    def score(f):
-        return max(board[p] for p in f)
+
+    counter = count()  # can't sort complex so need tiebreak
 
     def heap_element(moves, f):
-        return moves + score(f), next(counter), moves, f
+        return moves + max(board[p] for p in f), next(counter), moves, f
 
-    moves = 0
-    heap = [heap_element(moves, front)]
+    heap = [heap_element(0, front)]
     visited = set() # store every front seen
 
-    # the front has to be the whole set
-    while True:
+    while heap:
         _, _, moves, front = heappop(heap)
         if set(front) == shelter:
-            break
+            return moves
         if front in visited:
             continue
         visited |= {front}
-        front = {
-                tuple(n if (n := p + di) in grid else p for p in front)
-            for di in d
-        } - visited
         moves += 1
-        for f in front:
+        for f in {
+            tuple(n if (n := p + di) in grid else p for p in front) for di in d
+        } - visited:
             heappush(heap, heap_element(moves, f))
-    return moves
-
-values = []
 
 with open(sys.argv[1], 'r') as f:
-    for lines in f.read().split("\n\n"):
-        print("hello")
-        grid = {
-            x + y*1j: v for y, r in enumerate(lines.splitlines()) for x, v in enumerate(r) if v != '#'
-        }
-        values.append(day10b(grid))
-
-print(f"{values=}")
-print(f"day 10b: {prod(values)}")
+    print(f"day 10b: {prod(day10b(l) for l in f.read().split("\n\n"))}")
