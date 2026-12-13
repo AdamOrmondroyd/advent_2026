@@ -28,6 +28,14 @@ def get_sides(length):
         length-1 + length//2*1j: {1: 1},
         length//2 + (length-1)*1j: {1j: 1},
     }
+
+def get_costs(l, grid):
+    costs = {}
+    sides = get_sides(l)
+    for side, v in sides.items():
+        costs[side] = bfs(grid, side, set(sides.keys()))
+        costs[side] |= v
+    return costs
     
 
 with open(sys.argv[1], 'r') as f:
@@ -47,15 +55,10 @@ with open(sys.argv[1], 'r') as f:
         # if start on left and get to top or bottom, check whether the other one links to the right.
         # remember each side only has one door.
         length = len(lines)
-        sides = get_sides(length)
         # they're more connected than I first thought. Mentally sensible to bfs from
         # each side to any others, recording cost
-        costs = {}
-        for side, v in sides.items():
-            costs[side] = bfs(grid, side, set(sides.keys()))
-            costs[side] |= v
         # so everywhere you can get from a point is in costs[side].keys() (and the respective)
-        mundanes[label] = costs
+        mundanes[label] = get_costs(length, grid)
 
 # mundane[depth][key]
 mundanes = [mundanes]
@@ -71,13 +74,7 @@ def recursive(depth, mundane, room_layout):
             grid |= {
                 k + dz: v for k, v in mi.items()
             }
-    costs = {}
-    sides = get_sides(l)
-    assert all(s in grid for s in sides)
-    for side, v in sides.items():
-        costs[side] = bfs(grid, side, set(sides.keys()))
-        costs[side] |= v
-    return costs
+    return get_costs(l, grid)
 
 # do recursive expansions for all but the last one
 maxdepth = int(sys.argv[2]) + 1
