@@ -29,7 +29,7 @@ def get_costs(l, grid):
     costs = {}
     sides = get_sides(l)
     for side, v in sides.items():
-        costs[side] = bfs(grid, side, set(sides.keys()))
+        costs[side] = bfs(grid, side, set(sides.keys())-{side})
         costs[side] |= v
     return costs
     
