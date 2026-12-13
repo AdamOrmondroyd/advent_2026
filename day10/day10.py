@@ -5,6 +5,8 @@ from math import prod
 
 d = {1, -1, 1j, -1j}
 
+tiles = {'|', '-', 'F', 'L', 'J', '7'}
+
 def scoreboard(grid):
     # run 10a in reverse
     front = {p for p, v in grid.items() if v == 'S'}
