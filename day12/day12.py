@@ -80,8 +80,11 @@ def recursive(depth, mundane, room_layout):
     return costs
 
 # do recursive expansions for all but the last one
-for depth in range(1, int(sys.argv[2])+1):
-    print(f"{depth=}")
+maxdepth = int(sys.argv[2]) + 1
+for depth in range(1, maxdepth):
     level = {label: recursive(depth, mundanes[-1], layout) for label, layout in room.items()}
     mundanes.append(level)
-print(recursive(int(sys.argv[2])+1, mundanes[-1], room['T']))
+r = recursive(maxdepth, mundanes[-1], room['T'])
+day12 = length**(maxdepth+1)
+day12 = r[day12//2*1j][day12-1]
+print(f"day 12: {day12}")
