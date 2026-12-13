@@ -7,7 +7,7 @@ def bfs(grid, start, exits):
     # dict of 
     front = {start: 0}
     result = {}
-    last_front = set()
+    last_front = {}
     while front:
         last_front, front = front, {
             n: front[p]+grid[p][s] for p in front for s in grid[p] if (n := p + s) in grid and n not in last_front
