@@ -2,26 +2,33 @@ import sys
 # remember it will cost one move to move from one room to another, in addition
 # to moving through the room itself
 
-d = {1, -1, 1j, -1j}
+d = {di: 1 for di in {1, -1, 1j, -1j}}
 
-mundane = {}
+mundanes = {}
 room = {}
 
-def bfs(grid, front, exits):
+def bfs(grid, start, exits):
     # dict of 
-    moves = 0
+    front = {start: 0}
     result = {}
     last_front = set()
     while front:
         last_front, front = front, {
-            n for p in front for s in d if (n := p + s) in grid and n not in last_front
+            n: front[p]+grid[p][s] for p in front for s in grid[p] if (n := p + s) in grid and n not in last_front
         }
-        moves += 1
-        safe = front & exits
+        safe = front.keys() & exits
         exits -= safe
-        result |= {s: moves for s in safe}
+        result |= {s-start: front[s] for s in safe}
     return result
 
+def get_sides(length):
+    return {
+        length//2*1j: {-1: 1},
+        length//2: {-1j: 1},
+        length-1 + length//2*1j: {1: 1},
+        length//2 + (length-1)*1j: {1j: 1},
+    }
+    
 
 with open(sys.argv[1], 'r') as f:
     for fi in f.read().split("\n\n\n"):
@@ -32,31 +39,49 @@ with open(sys.argv[1], 'r') as f:
             x + y*1j: v for y, r in enumerate(lines) for x, v in enumerate(r)
         }
         lines = fi[2].strip().splitlines()
-        print(f"{lines=}")
         grid = {
-            x + y*1j for y, r in enumerate(lines) for x, v in enumerate(r) if v != '#'
+            x + y*1j: d for y, r in enumerate(lines) for x, v in enumerate(r) if v != '#'
         }
         # we never need mundane really. really should check input that there is only a pair of entry/exits and the other two go nowhere
         # if start on left and get to right only, then top/bottom link impossible.
         # if start on left and get to top or bottom, check whether the other one links to the right.
         # remember each side only has one door.
         length = len(lines)
-        sides = {
-            length//2*1j: {length//2*1j-1: 1},
-            length//2: {length//2-1j: 1},
-            length-1 + length//2*1j: {length-1 + length//2*1j+1: 1},
-            length//2 + (length-1)*1j: {length//2 + (length-1)*1j+1j: 1},
-        }
+        sides = get_sides(length)
         # they're more connected than I first thought. Mentally sensible to bfs from
         # each side to any others, recording cost
         costs = {}
-        for side in sides:
-            front = {side}
-            print(f"{front=}")
-            costs[side] = bfs(grid, front.copy(), set(sides.keys()))
-        print(costs)
-        costs |= sides
+        for side, v in sides.items():
+            costs[side] = bfs(grid, side, set(sides.keys()))
+            costs[side] |= v
         # so everywhere you can get from a point is in costs[side].keys() (and the respective)
-        print(f"{set().union(*c.values() for c in costs.values())=}")
-        if not set().union(*c.values() for c in costs.values()):
-            print(f"{label} is empty!")
+        mundanes[label] = costs
+
+# mundane[depth][key]
+mundanes = [mundanes]
+
+def recursive(depth, mundane, room_layout):
+    l = length**(depth+1)
+    grid = {}
+    for iy in range(length):
+        for ix in range(length):
+            iz = ix + iy*1j
+            dz = iz * l / length
+            mi = mundane[room_layout[iz]]
+            grid |= {
+                k + dz: v for k, v in mi.items()
+            }
+    costs = {}
+    sides = get_sides(l)
+    assert all(s in grid for s in sides)
+    for side, v in sides.items():
+        costs[side] = bfs(grid, side, set(sides.keys()))
+        costs[side] |= v
+    return costs
+
+# do recursive expansions for all but the last one
+for depth in range(1, int(sys.argv[2])+1):
+    print(f"{depth=}")
+    level = {label: recursive(depth, mundanes[-1], layout) for label, layout in room.items()}
+    mundanes.append(level)
+print(recursive(int(sys.argv[2])+1, mundanes[-1], room['T']))
