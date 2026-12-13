@@ -64,17 +64,16 @@ with open(sys.argv[1], 'r') as f:
 mundane = [mundane]
 
 def recursive(depth, mundane, room_layout):
-    l = length**(depth+1)
+    l = length**(depth)
     grid = {}
     for iy in range(length):
         for ix in range(length):
             iz = ix + iy*1j
-            dz = iz * l / length
-            mi = mundane[room_layout[iz]]
+            dz = iz * l
             grid |= {
-                k + dz: v for k, v in mi.items()
+                k + dz: v for k, v in mundane[room_layout[iz]].items()
             }
-    return get_costs(l, grid)
+    return get_costs(l*length, grid)
 
 # do recursive expansions for all but the last one
 maxdepth = int(sys.argv[2]) + 1
