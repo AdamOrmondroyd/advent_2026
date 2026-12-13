@@ -1,4 +1,5 @@
 import sys
+
 # remember it will cost one move to move from one room to another, in addition
 # to moving through the room itself
 
